@@ -1,0 +1,6 @@
+name: WakedSMP
+version: '1.0-SNAPSHOT'
+main: com.obsydian.wakedSMP.WakedSMP
+api-version: '1.21'
+commands:
+  spawn:
