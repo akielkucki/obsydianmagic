@@ -1,6 +1,21 @@
-name: WakedSMP
-version: '1.0-SNAPSHOT'
-main: com.obsydian.wakedSMP.WakedSMP
+name: GunGens
+version: '1.0'
+main: com.obsydian.gungens.GunGens
 api-version: '1.21'
+softdepend:
+  - PlayerBlockTracker
+libraries:
+  - com.j256.ormlite:ormlite-core:6.1
+  - com.j256.ormlite:ormlite-jdbc:6.1
+  - org.postgresql:postgresql:42.7.3
+
 commands:
   spawn:
+    description: teleports you to spawn
+  team:
+    description: Team management
+    usage: /team
+    aliases: [ t ]
+  getitems:
+    description: Get all GunGens items (OP only)
+    usage: /getitems

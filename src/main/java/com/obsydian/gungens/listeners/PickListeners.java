@@ -1,6 +1,6 @@
-package com.obsydian.wakedSMP.listeners;
+package com.obsydian.gungens.listeners;
 
-import com.obsydian.wakedSMP.libs.Keys;
+import com.obsydian.gungens.libs.Keys;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;

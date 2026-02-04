@@ -1,4 +1,4 @@
-package com.obsydian.wakedSMP.commands;
+package com.obsydian.gungens.commands;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;

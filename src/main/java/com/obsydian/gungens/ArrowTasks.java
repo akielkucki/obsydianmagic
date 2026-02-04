@@ -1,7 +1,6 @@
-package com.obsydian.wakedSMP;
+package com.obsydian.gungens;
 
-import com.obsydian.wakedSMP.listeners.BowListeners;
-import com.obsydian.wakedSMP.listeners.SwordListeners;
+import com.obsydian.gungens.listeners.BowListeners;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.slf4j.Logger;

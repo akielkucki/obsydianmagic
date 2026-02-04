@@ -1,4 +1,4 @@
-package com.obsydian.wakedSMP.libs;
+package com.obsydian.gungens.libs;
 
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;

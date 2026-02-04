@@ -1,4 +1,4 @@
-package com.obsydian.wakedSMP.libs;
+package com.obsydian.gungens.libs;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -20,6 +20,8 @@ public class Items {
     public static ItemStack obsidianSword = new ItemStack(Material.NETHERITE_SWORD);
     public static ItemStack iceShield = new ItemStack(Material.SHIELD);
     public static ItemStack goldStaff = new ItemStack(Material.BLAZE_ROD);
+    public static ItemStack stardustStaff = new ItemStack(Material.BLAZE_ROD);
+    public static ItemStack coalStaff = new ItemStack(Material.BLAZE_ROD);
     static {
         ItemMeta meta = explosiveArrow.getItemMeta();
         var pdc = meta.getPersistentDataContainer();
@@ -173,5 +175,38 @@ public class Items {
         meta.lore(List.of(lore,Component.text("Uses 10 Mana ★").color(TextColor.color(0x1AFF))));
         meta.setEnchantmentGlintOverride(true);
         goldStaff.setItemMeta(meta);
+    }
+    static {
+        ItemMeta meta = stardustStaff.getItemMeta();
+        meta.setItemModel(new NamespacedKey("minecraft", "stardust_staff"));
+        final Component component = Component.text("Stardust Staff")
+                .color(TextColor.color(0xFFDB00)).decoration(TextDecoration.ITALIC, false);
+        final Component lore = Component.text("Shoots a star powered beam, derived from Sirius B")
+                .color(TextColor.color(0xFFDB00)).decoration(TextDecoration.ITALIC, false);
+        meta.displayName(component);
+        var pdc = meta.getPersistentDataContainer();
+        pdc.set(Keys.STAR_STAFF, PersistentDataType.BOOLEAN, true);
+        meta.lore(List.of(lore,Component.text("Uses 20 Mana ★").color(TextColor.color(0x1AFF))));
+        meta.setEnchantmentGlintOverride(true);
+        stardustStaff.setItemMeta(meta);
+    }
+    static {
+        ItemMeta meta = coalStaff.getItemMeta();
+        meta.setItemModel(new NamespacedKey("minecraft", "coal_staff"));
+        final Component component = Component.text("Coal Staff")
+                .color(TextColor.color(0x4B4F4F)).decoration(TextDecoration.ITALIC, false);
+        final Component lore = Component.text("Shoots a coal beam")
+                .color(TextColor.color(0xFFDB00)).decoration(TextDecoration.ITALIC, false);
+        meta.displayName(component);
+        var pdc = meta.getPersistentDataContainer();
+        pdc.set(Keys.COAL_STAFF, PersistentDataType.BOOLEAN, true);
+        meta.lore(List.of(lore,
+                Component.text("Uses 8 Mana ★").color(TextColor.color(0x1AFF)),
+                Component.text("Consumes 1 Coal").color(TextColor.color(0xFF6966)),
+                Component.text("\"Yer a wizard, Harry\"").color(TextColor.color(0x333234)).decoration(TextDecoration.ITALIC, true)
+
+        ));
+        meta.setEnchantmentGlintOverride(true);
+        coalStaff.setItemMeta(meta);
     }
 }

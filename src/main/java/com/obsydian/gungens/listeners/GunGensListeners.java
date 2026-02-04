@@ -1,38 +1,42 @@
-package com.obsydian.wakedSMP.listeners;
+package com.obsydian.gungens.listeners;
 
-import com.obsydian.wakedSMP.libs.ItemSerializer;
-import com.obsydian.wakedSMP.libs.Keys;
+import com.obsydian.gungens.GunGens;
+import com.obsydian.gungens.libs.ItemSerializer;
+import com.obsydian.gungens.libs.Keys;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.util.io.BukkitObjectOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class WakedListeners implements Listener {
-    private static final Logger log = LoggerFactory.getLogger(WakedListeners.class);
+public class GunGensListeners implements Listener {
+    private static final Logger log = LoggerFactory.getLogger(GunGensListeners.class);
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
@@ -130,4 +134,89 @@ public class WakedListeners implements Listener {
             player.playSound(player.getLocation(), "block.note_block.pling", 1.0f, 0.8f);
         }
     }
+    private final Map<UUID, ItemStack> savedChest = new ConcurrentHashMap<>();
+    private NamespacedKey TEMP_ELYTRA;
+
+    public GunGensListeners() {
+        TEMP_ELYTRA = new NamespacedKey(GunGens.instance, "temp_elytra");
+    }
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if (e.getTo() == null) return;
+
+        // Only react on block-to-block moves to cut spam
+        if (e.getFrom().getBlockX() == e.getTo().getBlockX()
+                && e.getFrom().getBlockY() == e.getTo().getBlockY()
+                && e.getFrom().getBlockZ() == e.getTo().getBlockZ()) return;
+
+        Player p = e.getPlayer();
+        Location to = e.getTo();
+        Block below = to.getWorld().getBlockAt(to.getBlockX(), to.getBlockY(), to.getBlockZ());
+
+        // TAKEOFF: step on heavy plate above cliff height
+        if (p.getLocation().getY() > 73
+                && below.getType() == Material.HEAVY_WEIGHTED_PRESSURE_PLATE
+                && !isWearingTempElytra(p)) {
+
+            // Save original once
+            savedChest.putIfAbsent(p.getUniqueId(), cloneOrNull(p.getInventory().getChestplate()));
+
+            // Give marked temp elytra
+            ItemStack elytra = new ItemStack(Material.ELYTRA, 1);
+            ItemMeta meta = elytra.getItemMeta();
+            meta.getPersistentDataContainer().set(TEMP_ELYTRA, PersistentDataType.BYTE, (byte) 1);
+            elytra.setItemMeta(meta);
+
+            p.getInventory().setChestplate(elytra);
+            Component text = Component.text("You've been given an elytra! Have a safe trip down (:")
+                    .color(TextColor.color(255, 170, 0));
+            p.sendMessage(text);
+            return;
+        }
+
+        // LANDING: wearing our temp elytra, below target height, on solid ground
+        if (isWearingTempElytra(p)
+                && p.getLocation().getY() < 73
+                && isSolidGround(e.getTo())) {
+
+            ItemStack prev = savedChest.remove(p.getUniqueId());
+            p.getInventory().setChestplate(prev); // may be null
+        }
+    }
+
+    private boolean isWearingTempElytra(Player p) {
+        ItemStack cp = p.getInventory().getChestplate();
+        if (cp == null || cp.getType() != Material.ELYTRA) return false;
+        ItemMeta m = cp.getItemMeta();
+        return m != null && m.getPersistentDataContainer().has(TEMP_ELYTRA, PersistentDataType.BYTE);
+    }
+
+    private boolean isSolidGround(Location to) {
+        Block b = to.getBlock().getRelative(0, -1, 0);
+        // Avoid carpets/slabs: require non-passable, full-ish block
+        return !b.isPassable() && b.getType().isSolid();
+    }
+
+    private ItemStack cloneOrNull(ItemStack it) {
+        return it == null ? new ItemStack(Material.AIR) : it.clone();
+    }
+
+    // Optional hygiene so you don't leak saved items if something interrupts
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent e) {
+        savedChest.remove(e.getPlayer().getUniqueId());
+    }
+    @EventHandler
+    public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        savedChest.remove(e.getEntity().getUniqueId());
+    }
+    @EventHandler
+    public void onInventroyClick(InventoryClickEvent e) {
+        if (!e.getCurrentItem().hasItemMeta()) return;
+        if (e.getCurrentItem().getItemMeta().getPersistentDataContainer().has(TEMP_ELYTRA, PersistentDataType.BYTE)) {
+            e.setCancelled(true);
+            e.getWhoClicked().sendMessage("You can't do that!");
+        }
+    }
 }
+

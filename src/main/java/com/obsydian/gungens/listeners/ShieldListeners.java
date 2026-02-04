@@ -1,7 +1,7 @@
-package com.obsydian.wakedSMP.listeners;
+package com.obsydian.gungens.listeners;
 
-import com.obsydian.wakedSMP.WakedSMP;
-import com.obsydian.wakedSMP.libs.Keys;
+import com.obsydian.gungens.GunGens;
+import com.obsydian.gungens.libs.Keys;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -52,7 +52,7 @@ public class ShieldListeners implements Listener {
         }
 
         // revert after 30 ticks
-        Bukkit.getScheduler().runTaskLater(WakedSMP.instance, () -> {
+        Bukkit.getScheduler().runTaskLater(GunGens.instance, () -> {
             prev.forEach((loc, data) -> {
                 loc.getBlock().setType(data.getType());
                 loc.getBlock().setBlockData(data.getBlockData());

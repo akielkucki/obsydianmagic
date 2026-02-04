@@ -9,11 +9,18 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+
     maven { name = "papermc-repo"; url = "https://repo.papermc.io/repository/maven-public/" }
+    maven { url = "https://jitpack.io" }
 }
 
 dependencies {
     compileOnly "io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT"
+    compileOnly "com.github.Flo0:PlayerBlockTracker:1.0.1"
+    // ORMLite + PostgreSQL (shaded)
+    compileOnly "com.j256.ormlite:ormlite-core:6.1"
+    compileOnly "com.j256.ormlite:ormlite-jdbc:6.1"
+    compileOnly "org.postgresql:postgresql:42.7.3"
 }
 
 def targetJavaVersion = 21
@@ -30,24 +37,6 @@ processResources {
     filesMatching("plugin.yml") { expand(version: version) }
 }
 
-tasks.register("deployPlugin", Copy) {
-    dependsOn(tasks.named("build")) // or "shadowJar" if you use it
-    from layout.buildDirectory.dir("libs")
-    include "*.jar"
-    into "Z:/var/opt/minecraft/crafty/crafty-4/servers/ddc6102c-736d-43c3-bdab-b8b874d25632/plugins"
-}
-
-tasks.named("build") { finalizedBy("deployPlugin") } // optional: auto copy after build
-
-// Hard safety: refuse to run clean if someone ever points buildDir at plugins again
-tasks.named("clean") {
-    doFirst {
-        def bd = project.buildDir.toPath().normalize().toString().toLowerCase()
-        if (bd.contains("\\plugins") || bd.endsWith("plugins") || bd.contains("/plugins")) {
-            throw new GradleException("Refusing to clean a plugins directory. Fix buildDir.")
-        }
-    }
-}
 
 tasks.named("runServer") {
     minecraftVersion("1.21")
